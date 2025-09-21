@@ -31,13 +31,16 @@ run_pytest() {
     if [[ -f ".python/pytest_results.xml" ]]; then
         PYTEST_RESULT=$(python .python/get_pytest_score.py .python/pytest_results.xml 2>/dev/null)
         if [[ -n "$PYTEST_RESULT" ]]; then
-            PYTEST_RESULT_INT=$(echo "$PYTEST_RESULT * 100" | bc)
-            echo "Pytest score: $PYTEST_RESULT_INT/100"
+            # Extraction du pourcentage (première valeur avant la virgule)
+            PERCENT=$(echo "$PYTEST_RESULT" | awk -F',' '{print $1}')
+            STATUS=$(echo "$PYTEST_RESULT" | awk -F',' '{print $2}')
+            PERCENT_INT=$(echo "$PERCENT * 100" | bc)
+            echo "Pourcentage de tests réussis : $PERCENT_INT%"
         else
-            echo "⚠️ Could not extract pytest score"
+            echo "⚠️ Impossible d'extraire le score pytest"
         fi
     else
-        echo "⚠️ Pytest results file not found"
+        echo "⚠️ Fichier de résultats pytest introuvable"
     fi
 }
 
